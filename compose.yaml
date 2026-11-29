@@ -1,0 +1,16 @@
+services:
+  ephem:
+    build: .
+    ports:
+      - "127.0.0.1:8518:8518"     # put a reverse proxy (TLS + access control) in front
+    volumes:
+      - ephem-data:/data
+    environment:
+      EPHEM_PUBLIC_URL: https://dashboards.example.com
+      # EPHEM_CREATE_KEY: change-me                  # agents need this key to create dashboards
+      # EPHEM_WEBHOOK_URL: https://example.com/hook  # JSON POST when a dashboard closes
+      # EPHEM_THIN_AFTER: 7d                         # thin history of dashboards closed this long ago (0 = never)
+      # EPHEM_RETAIN: 90d                            # delete dashboards closed this long ago (default: keep)
+    restart: unless-stopped
+volumes:
+  ephem-data:

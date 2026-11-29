@@ -1,0 +1,32 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+:root{--bg:#0d1017;--card:#151924;--line:#232838;--fg:#e6e8ee;--mut:#8a91a5;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--acc:#7c9cff}
+*{box-sizing:border-box}body{margin:0;padding:16px 18px;background:var(--bg);color:var(--fg);font:13px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}.kpi b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.kpi span{color:var(--mut);font-size:11px}
+.muted{color:var(--mut)}h3{font-size:12px;color:var(--mut);font-weight:500;text-transform:uppercase;letter-spacing:.05em;margin:18px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--mut);font-weight:500}
+.st{font-size:11px;padding:1px 7px;border-radius:99px;background:#1c2130;color:var(--mut);white-space:nowrap}
+.st.running,.st.active{background:rgba(124,156,255,.15);color:var(--acc)}.st.ok,.st.done,.st.success{background:rgba(52,211,153,.12);color:var(--ok)}
+.st.failed,.st.error,.st.dead{background:rgba(248,113,113,.14);color:var(--bad)}.st.retry,.st.warn{background:rgba(251,191,36,.14);color:var(--warn)}
+.empty{color:var(--mut);padding:40px 0;text-align:center}
+
+.stg{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.ic{width:22px;height:22px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;background:#1c2130;color:var(--mut)}
+.ic.running{background:rgba(124,156,255,.2);color:var(--acc)}.ic.done,.ic.ok,.ic.success{background:rgba(52,211,153,.18);color:var(--ok)}.ic.failed,.ic.error{background:rgba(248,113,113,.2);color:var(--bad)}.ic.skipped{opacity:.5}
+.nm{font-weight:500}.nt{color:var(--mut);font-size:12px;margin-top:2px;white-space:pre-wrap}.tm{margin-left:auto;color:var(--mut);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pb{height:4px;background:#232838;border-radius:2px;margin-top:6px;overflow:hidden;max-width:360px}.pb i{display:block;height:100%;background:var(--acc)}
+</style></head><body><div id="root"><div class="empty">Waiting for the first state…</div></div>
+<script>
+var esc=eph.esc,f=eph.fmt;
+var ICON={done:"✓",ok:"✓",success:"✓",failed:"✗",error:"✗",running:"●",skipped:"–",pending:"○",queued:"○"};
+eph.onState(function(s,info){
+  var st=(s&&s.stages)||[];if(!Array.isArray(st))st=Object.keys(st).map(function(k){return Object.assign({name:k},st[k])});
+  var done=st.filter(function(x){return ["done","ok","success","skipped"].indexOf(x.status)>=0}).length;
+  var h='<div class="kpis"><div class="kpi"><b>'+done+' / '+st.length+'</b><span>stages done</span></div>'+(s.title?'<div class="kpi"><b style="font-size:14px">'+esc(s.title)+'</b><span>run</span></div>':'')+'</div><div style="margin-top:10px">';
+  st.forEach(function(x){
+    var tm="";var now=info&&info.at?info.at:Date.now();
+    if(x.started){var end=x.ended||(x.status==="running"?now:null);if(end)tm=f.dur((end-x.started)/(x.started>1e12?1000:1))}
+    h+='<div class="stg"><div class="ic '+esc(x.status)+'">'+(ICON[x.status]||"○")+'</div><div style="flex:1;min-width:0"><div class="nm">'+esc(x.name)+'</div>'+(x.note?'<div class="nt">'+esc(x.note)+'</div>':'')+(x.progress!=null&&x.status==="running"?'<div class="pb"><i style="width:'+Math.min(100,x.progress<=1?x.progress*100:x.progress)+'%"></i></div>':'')+'</div><div class="tm">'+esc(tm)+'</div></div>'});
+  document.getElementById("root").innerHTML=h+'</div>';
+});
+</script></body></html>

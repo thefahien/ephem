@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg">
+<link rel="apple-touch-icon" href="/icon.svg">
+<title>Ephemeral dashboards</title>
+<style>
+:root{--bg:#0b0d12;--side:#10131a;--card:#151924;--line:#232838;--fg:#e6e8ee;--mut:#8a91a5;--live:#34d399;--stale:#fbbf24;--closed:#6b7280;--bad:#f87171;--acc:#7c9cff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:13px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--fg);background:var(--bg);overflow:hidden}
+button{font:inherit;color:inherit;background:#121621;border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:#39405a}
+.app{display:grid;grid-template-columns:300px 1fr;height:100%}
+aside{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0;min-height:0}
+.brand{padding:12px 14px;font-weight:600;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+.brand small{color:var(--mut);font-weight:400}
+#q{margin:10px 12px;padding:7px 10px;border:1px solid var(--line);border-radius:7px;color:var(--fg);background:#0d1017;outline:none}
+#list{overflow:auto;flex:1;padding-bottom:20px}
+.grp{padding:12px 14px 4px;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.06em;display:flex;justify-content:space-between}
+.row{padding:8px 12px 9px 14px;margin:1px 6px;border-radius:7px;cursor:pointer;display:block;color:inherit;text-decoration:none}
+.row:hover{background:#171b26}.row.sel{background:#1b2131;box-shadow:inset 2px 0 0 var(--acc)}
+.r1{display:flex;gap:8px;align-items:center}.t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:7px;height:7px;border-radius:50%;flex:none}
+.d-live{background:var(--live);box-shadow:0 0 0 3px rgba(52,211,153,.15)}.d-stale{background:var(--stale)}.d-closed{background:var(--closed)}.d-failed{background:var(--bad)}
+.age{color:var(--mut);font-size:11px;flex:none}
+.r2{color:var(--mut);font-size:11px;margin:3px 0 0 15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:3px;background:#232838;border-radius:2px;margin:6px 0 0 15px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.empty{color:var(--mut);padding:30px 18px;line-height:1.7}
+.empty code{background:#151924;padding:1px 5px;border-radius:4px;font-size:12px}
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+header{padding:12px 18px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header h2{margin:0;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#back{display:none}
+.pill{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.p-live{color:var(--live);border-color:rgba(52,211,153,.4)}.p-stale{color:var(--stale);border-color:rgba(251,191,36,.4)}
+.p-achieved{color:var(--live)}.p-failed,.p-abandoned{color:var(--bad);border-color:rgba(248,113,113,.4)}
+.btns{margin-left:auto;display:flex;gap:6px}
+.meta{color:var(--mut);font-size:12px;flex-basis:100%;display:flex;gap:14px;flex-wrap:wrap}
+.meta a{color:var(--acc);text-decoration:none}
+.goals{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap}
+.goal{font:11px ui-monospace,SFMono-Regular,Menlo,monospace;padding:2px 8px;border-radius:5px;background:#121621;border:1px solid var(--line);color:var(--mut)}
+.goal.met{color:var(--live);border-color:rgba(52,211,153,.35)}.goal.fail{color:var(--bad)}.goal.failmet{color:#fff;background:rgba(248,113,113,.25);border-color:var(--bad)}
+.tabs{display:flex;gap:2px;padding:0 14px;border-bottom:1px solid var(--line)}
+.tab{padding:9px 12px;color:var(--mut);font-size:12px;cursor:pointer;border:0;background:none;border-radius:0}
+.tab.on{color:var(--fg);box-shadow:inset 0 -2px 0 var(--acc)}
+.pane{flex:1;min-height:0;position:relative}
+.pane>*{position:absolute;inset:0}
+iframe{border:0;width:100%;height:100%;background:#0d1017}
+#events,#json{overflow:auto;padding:12px 18px;background:#0d1017;font:12px ui-monospace,SFMono-Regular,Menlo,monospace}
+.ev{display:flex;gap:10px;padding:3px 0;border-bottom:1px solid #161a25}
+.ev time{color:var(--mut);flex:none}
+.ev.warn .tx{color:var(--stale)}.ev.error .tx{color:var(--bad)}
+#json pre{margin:0;white-space:pre-wrap;word-break:break-word}
+.timeline{border-top:1px solid var(--line);padding:8px 18px 10px;background:var(--side)}
+.tl-top{display:flex;justify-content:space-between;color:var(--mut);font-size:11px;margin-bottom:4px;gap:8px}
+#tl{width:100%;accent-color:var(--acc)}
+#replaying{color:var(--stale)}
+.hint{display:none}
+#none{display:flex;align-items:center;justify-content:center;color:var(--mut);height:100%;padding:30px;text-align:center;line-height:1.8}
+@media (max-width:780px){
+  .app{grid-template-columns:1fr}
+  .app.detail aside{display:none}
+  .app:not(.detail) main{display:none}
+  #back{display:inline-block}
+  .btns button.secondary{display:none}
+}
+</style></head>
+<body>
+<div class="app" id="app">
+  <aside>
+    <div class="brand">Ephemeral dashboards <small id="conn">connecting…</small></div>
+    <input id="q" placeholder="Search dashboards…" autocomplete="off">
+    <div id="list"></div>
+  </aside>
+  <main>
+    <div id="none">Pick a dashboard on the left.<br>Agents create them with <code>ephem new</code>.</div>
+    <div id="detail" style="display:none;flex-direction:column;height:100%;min-height:0">
+      <header>
+        <button id="back">‹</button>
+        <h2 id="title"></h2><span class="pill" id="status"></span>
+        <div class="btns"><button id="pin" class="secondary">Pin</button><button id="close">Close</button></div>
+        <div class="meta" id="meta"></div>
+        <div class="goals" id="goals"></div>
+      </header>
+      <div class="tabs">
+        <button class="tab on" data-tab="dash">Dashboard</button>
+        <button class="tab" data-tab="events">Events <span id="evn"></span></button>
+        <button class="tab" data-tab="json">State</button>
+      </div>
+      <div class="pane">
+        <iframe id="frame" sandbox="allow-scripts" title="dashboard"></iframe>
+        <div id="events" style="display:none"></div>
+        <div id="json" style="display:none"><pre id="jsonpre"></pre></div>
+      </div>
+      <div class="timeline">
+        <div class="tl-top"><span id="tl-start"></span><span id="tl-mid"></span><span id="tl-end"></span></div>
+        <input type="range" id="tl" min="0" max="0" value="0">
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var dashes={}, sel=null, cur=null, statesIdx=[], live=true, frameReady=false, tab="dash", evCount=0, curState=null;
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function dur(s){s=Math.max(0,Math.round(s));if(s<90)return s+"s";if(s<5400)return Math.round(s/60)+"m";if(s<172800)return Math.floor(s/3600)+"h"+(Math.round((s%3600)/60)?" "+Math.round((s%3600)/60)+"m":"");return Math.round(s/86400)+"d"}
+function ago(ms){return dur((Date.now()-ms)/1000)}
+function clock(ms){var d=new Date(ms);var t=d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});return (Date.now()-ms>20*3600e3)?d.toLocaleDateString([], {month:"short",day:"numeric"})+" "+t:t}
+function api(method,path,body){return fetch(path,{method:method,headers:{"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined}).then(function(r){return r.json()})}
+
+// ---------- sidebar
+function dotClass(d){if(d.status==="closed")return d.outcome==="failed"||d.outcome==="abandoned"?"d-failed":"d-closed";return "d-"+d.status}
+function line2(d){
+  var parts=[];
+  if(d.status==="closed"){parts.push((d.outcome||"closed")+(d.closed_at?" · "+dur((d.closed_at-d.created_at)/1000):""));if(d.close_reason)parts.push(d.close_reason)}
+  else{if(d.host)parts.push(d.host);if(d.status_text)parts.push(d.status_text);else if(d.last_push_at)parts.push("push "+ago(d.last_push_at)+" ago");else parts.push("waiting for first push")}
+  return parts.join(" · ")}
+function renderList(){
+  var q=$("q").value.toLowerCase().trim();
+  var groups={live:[],stale:[],closed:[]};
+  Object.keys(dashes).forEach(function(k){var d=dashes[k];if(q&&(d.title+" "+d.id+" "+(d.host||"")).toLowerCase().indexOf(q)<0)return;(groups[d.status]||groups.closed).push(d)});
+  groups.live.sort(function(a,b){return b.created_at-a.created_at});groups.stale.sort(function(a,b){return b.created_at-a.created_at});
+  groups.closed.sort(function(a,b){return (b.closed_at||0)-(a.closed_at||0)});
+  var h="";
+  [["live","Live"],["stale","Stale"],["closed","Closed"]].forEach(function(g){
+    var arr=groups[g[0]];if(!arr.length)return;
+    h+='<div class="grp"><span>'+g[1]+'</span><span>'+arr.length+'</span></div>';
+    arr.forEach(function(d){
+      h+='<a class="row'+(d.id===sel?" sel":"")+'" href="/d/'+esc(d.id)+'" data-id="'+esc(d.id)+'"><div class="r1"><span class="dot '+dotClass(d)+'"></span><span class="t">'+esc(d.title)+'</span><span class="age">'+ago(d.status==="closed"&&d.closed_at?d.closed_at:d.created_at)+'</span></div>'+
+        '<div class="r2">'+esc(line2(d))+'</div>'+(d.progress!=null&&d.status!=="closed"?'<div class="bar"><i style="width:'+(d.progress*100).toFixed(1)+'%"></i></div>':"")+'</a>';
+    })});
+  if(!h)h='<div class="empty">'+(q?"Nothing matches.":'No dashboards yet.<br>An agent makes one with<br><code>ephem new my-job --template jobs</code>')+'</div>';
+  $("list").innerHTML=h;
+}
+$("list").addEventListener("click",function(e){var a=e.target.closest("a.row");if(!a)return;e.preventDefault();select(a.dataset.id,true)});
+$("q").addEventListener("input",renderList);
+
+// ---------- detail
+function setStatus(d){
+  var s=$("status");
+  if(d.status==="closed"){s.className="pill p-"+(d.outcome||"closed");s.textContent=(d.outcome==="achieved"?"✓ ":d.outcome==="failed"?"✗ ":"")+(d.outcome||"closed")+(d.closed_at?" · "+clock(d.closed_at):"")}
+  else{s.className="pill p-"+d.status;s.textContent="● "+d.status+(d.last_push_at?" · push "+ago(d.last_push_at)+" ago":" · no push yet")}
+  $("close").style.display=d.status==="closed"?"none":"";
+  $("pin").textContent=d.pinned?"Unpin":"Pin";$("pin").style.display=d.status==="closed"?"none":"";
+}
+function renderHeader(){
+  var d=cur;if(!d)return;
+  $("title").textContent=d.title;document.title=d.title+" · Ephemeral dashboards";setStatus(d);
+  var m=[];
+  if(d.host)m.push(esc(d.host));
+  m.push("template <b>"+esc(d.template)+"</b>");
+  m.push("started "+clock(d.created_at));
+  if(d.owner)m.push('<a href="'+esc(d.owner)+'" target="_blank" rel="noopener">↗ owner</a>');
+  var rules=[];if(d.idle_s)rules.push("idle "+dur(d.idle_s));if(d.ttl_s)rules.push("ttl "+dur(d.ttl_s));if(d.pinned)rules.push("pinned");else if(d.max_s)rules.push("max "+dur(d.max_s));
+  if(rules.length)m.push(rules.join(" · "));
+  if(d.close_reason)m.push(esc(d.close_reason));
+  $("meta").innerHTML=m.join("<span>·</span>").replace(/<span>·<\/span>/g,"");
+  var g="";
+  (d.goals||[]).forEach(function(x){g+='<span class="goal'+(x.met?" met":"")+'" title="goal">'+(x.met?"✓ ":"○ ")+esc(x.expr)+'</span>'});
+  (d.fails||[]).forEach(function(x){g+='<span class="goal fail'+(x.met?" failmet":"")+'" title="fail condition">✗ '+esc(x.expr)+'</span>'});
+  $("goals").innerHTML=g;$("goals").style.display=g?"":"none";
+}
+function post(msg){if(frameReady)$("frame").contentWindow.postMessage(msg,"*")}
+window.addEventListener("message",function(e){
+  if(e.source!==$("frame").contentWindow)return;
+  if(e.data&&e.data.type==="eph-ready"){frameReady=true;post({type:"meta",dash:cur});if(curState)post(curState);post({type:"events",events:evs})}
+});
+var evs=[];
+function renderEvents(){
+  $("evn").textContent=evs.length?"· "+evs.length:"";
+  if(tab!=="events")return;
+  var box=$("events"),atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<40;
+  box.innerHTML=evs.map(function(e){return '<div class="ev '+esc(e.level)+'"><time>'+clock(e.at)+'</time><span class="tx">'+esc(e.text)+'</span></div>'}).join("")||'<div style="color:var(--mut)">No events.</div>';
+  if(atBottom)box.scrollTop=box.scrollHeight;
+}
+function showState(s,replay){
+  curState={type:"state",state:s.state,seq:s.seq,at:s.at,replay:!!replay};
+  post(curState);
+  if(tab==="json")$("jsonpre").textContent=JSON.stringify(s.state,null,2);
+}
+function renderTimeline(){
+  var tl=$("tl"),n=statesIdx.length;
+  tl.max=Math.max(0,n-1);tl.disabled=n<2;
+  if(live)tl.value=tl.max;
+  $("tl-start").textContent=n?clock(statesIdx[0][1]):"";
+  var i=+tl.value;
+  $("tl-end").textContent=n?clock(statesIdx[n-1][1]):"";
+  $("tl-mid").innerHTML=n<2?(n?"1 snapshot":"no state yet"):(live?(cur&&cur.status!=="closed"?"▶ live · drag to replay":"final state · drag to replay")+" · "+n+" snapshots":'<span id="replaying">⏪ '+clock(statesIdx[i][1])+' · snapshot '+(i+1)+'/'+n+'</span> · <a href="#" id="golive" style="color:var(--acc)">back to '+(cur&&cur.status!=="closed"?"live":"final")+'</a>');
+  var gl=$("golive");if(gl)gl.onclick=function(e){e.preventDefault();live=true;tl.value=tl.max;loadSeq(statesIdx[n-1][0],false);renderTimeline()};
+}
+var seqTimer=null;
+$("tl").addEventListener("input",function(){
+  var i=+this.value;live=(i===statesIdx.length-1);renderTimeline();
+  clearTimeout(seqTimer);seqTimer=setTimeout(function(){loadSeq(statesIdx[i][0],!live)},60);
+});
+function loadSeq(seq,replay){
+  var id=sel;
+  fetch("/api/d/"+encodeURIComponent(id)+"/state?seq="+seq).then(function(r){return r.json()}).then(function(s){if(sel!==id||!s.state)return;showState(s,replay);
+    if(replay){fetch("/api/d/"+encodeURIComponent(id)+"/events?until="+s.at).then(function(r){return r.json()}).then(function(e){if(sel!==id)return;evs=e;post({type:"events",events:evs});renderEvents()})}
+    else reloadEvents(id);
+  });
+}
+function reloadEvents(id){fetch("/api/d/"+encodeURIComponent(id)).then(function(r){return r.json()}).then(function(x){if(sel!==id)return;evs=x.events||[];post({type:"events",events:evs});renderEvents()})}
+function reloadFrame(){frameReady=false;$("frame").src="/p/"+encodeURIComponent(sel)+"?t="+Date.now()}
+function select(id,push){
+  if(!id){sel=null;cur=null;$("detail").style.display="none";$("none").style.display="";$("app").classList.remove("detail");document.title="Ephemeral dashboards";renderList();return}
+  sel=id;live=true;frameReady=false;curState=null;evs=[];statesIdx=[];
+  if(push)history.pushState({id:id},"","/d/"+id);
+  $("app").classList.add("detail");$("none").style.display="none";$("detail").style.display="flex";
+  renderList();
+  fetch("/api/d/"+encodeURIComponent(id)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(x){
+    if(sel!==id)return;
+    cur=x.dash;dashes[id]=cur;evs=x.events||[];renderHeader();renderEvents();renderList();
+    reloadFrame();
+    if(x.latest)showState(x.latest,false);
+    return fetch("/api/d/"+encodeURIComponent(id)+"/states").then(function(r){return r.json()}).then(function(s){if(sel!==id)return;statesIdx=s;renderTimeline()});
+  }).catch(function(){$("title").textContent="Not found: "+id;$("status").textContent="";$("meta").innerHTML="";$("goals").innerHTML=""});
+}
+$("back").onclick=function(){history.pushState({},"","/");select(null)};
+window.addEventListener("popstate",function(){var m=location.pathname.match(/^\/d\/([a-z0-9-]+)/);select(m?m[1]:null,false)});
+document.querySelectorAll(".tab").forEach(function(b){b.onclick=function(){
+  tab=b.dataset.tab;document.querySelectorAll(".tab").forEach(function(x){x.classList.toggle("on",x===b)});
+  $("frame").style.display=tab==="dash"?"":"none";$("events").style.display=tab==="events"?"":"none";$("json").style.display=tab==="json"?"":"none";
+  if(tab==="events")renderEvents();if(tab==="json")$("jsonpre").textContent=curState?JSON.stringify(curState.state,null,2):"(no state yet)";
+}});
+$("close").onclick=function(){if(!sel||!confirm("Close this dashboard? It stays in history."))return;api("POST","/api/d/"+sel+"/close",{reason:"closed from the UI"})};
+$("pin").onclick=function(){if(!sel)return;api("POST","/api/d/"+sel+"/pin",{pinned:!cur.pinned})};
+
+// ---------- live stream
+function connect(){
+  var es=new EventSource("/api/stream");
+  es.onopen=function(){$("conn").textContent="live";$("conn").style.color="var(--live)";refresh()};
+  es.onerror=function(){$("conn").textContent="reconnecting…";$("conn").style.color="var(--stale)"};
+  es.addEventListener("resync",function(){refresh();if(sel)select(sel,false)});
+  es.onmessage=function(e){
+    var m;try{m=JSON.parse(e.data)}catch(x){return}
+    if(m.type==="dash"){var prevRev=cur&&cur.id===m.dash.id?cur.page_rev:null;dashes[m.dash.id]=m.dash;if(m.dash.id===sel){cur=m.dash;renderHeader();if(prevRev!==null&&prevRev!==m.dash.page_rev)reloadFrame();else post({type:"meta",dash:cur});renderTimeline()}renderListSoon()}
+    else if(m.type==="deleted"){delete dashes[m.id];if(m.id===sel){history.pushState({},"","/");select(null)}renderListSoon()}
+    else if(m.type==="state"&&m.id===sel){
+      var n=statesIdx.length;
+      if(n&&statesIdx[n-1][0]===m.seq)statesIdx[n-1][1]=m.at;else statesIdx.push([m.seq,m.at]);
+      if(live)showState(m,false);
+      renderTimeline();
+    }
+    else if(m.type==="event"&&m.id===sel&&live){evs.push(m.event);if(evs.length>500)evs.shift();post({type:"event",event:m.event});renderEvents()}
+  };
+}
+var lt=null;function renderListSoon(){if(lt)return;lt=setTimeout(function(){lt=null;renderList()},250)}
+function refresh(){api("GET","/api/dashboards").then(function(arr){dashes={};arr.forEach(function(d){dashes[d.id]=d});renderList();if(sel&&dashes[sel]){cur=dashes[sel];renderHeader()}})}
+setInterval(function(){refresh()},30000);
+var m0=location.pathname.match(/^\/d\/([a-z0-9-]+)/);
+refresh();connect();if(m0)select(m0[1],false);
+})();
+</script>
+</body></html>

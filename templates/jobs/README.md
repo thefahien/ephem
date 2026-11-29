@@ -1,0 +1,2 @@
+Queues and batches: downloads, renders, migrations, any list of items moving through statuses. Shows status counts, a stacked progress bar, ETA, per-group progress, what's running now and a filterable item table.
+State: {"counts":{"queued":N,"running":N,"ok":N,"failed":N}, "items":[{"id","title","status","progress":0-100,"group","url","speed","error"}] (or a map keyed by id), "total":N, "eta_s":S or "rate":items/s, "bytes":N}. Everything is optional; counts are derived from items when missing.

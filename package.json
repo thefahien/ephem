@@ -1,0 +1,23 @@
+{
+  "name": "ephem",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Ephemeral dashboards for AI agents: one hub, push JSON, auto-close on goals, SQLite history",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "ephem": "dist/ephem.mjs" },
+  "files": ["dist", "ui", "templates", "skills"],
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "build": "esbuild src/main.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/ephem.mjs",
+    "typecheck": "tsc",
+    "test": "node --test --test-concurrency=1 \"tests/*.test.ts\"",
+    "dev": "node src/main.ts serve",
+    "check": "npm run typecheck && npm run build && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3"
+  }
+}

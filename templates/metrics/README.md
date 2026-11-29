@@ -1,0 +1,2 @@
+Numbers over time: training loss, temperatures, disk free, speed, queue depth. One KPI tile and one line chart per numeric key; the page builds the series from the pushes (replay shows the curve up to that moment).
+State: a flat (or nested) object of numbers, e.g. {"loss":0.91,"gpu_temp":71}. Optional "units":{"gpu_temp":"°C"}, "targets":{"loss":0.8} (drawn as a goal line), or "series":{"name":[[t_ms,v],...]} to send whole series yourself.

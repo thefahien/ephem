@@ -1,0 +1,1 @@
+{"stages":[{"name":"Fetch sources","status":"done","started":1795800000000,"ended":1795800420000},{"name":"Transcribe","status":"running","progress":0.4,"note":"12 of 30 files","started":1795800420000},{"name":"Index","status":"pending"},{"name":"Publish report","status":"pending"}]}

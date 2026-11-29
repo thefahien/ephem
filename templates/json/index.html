@@ -1,0 +1,25 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+:root{--bg:#0d1017;--card:#151924;--line:#232838;--fg:#e6e8ee;--mut:#8a91a5;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--acc:#7c9cff}
+*{box-sizing:border-box}body{margin:0;padding:16px 18px;background:var(--bg);color:var(--fg);font:13px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}.kpi b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.kpi span{color:var(--mut);font-size:11px}
+.muted{color:var(--mut)}h3{font-size:12px;color:var(--mut);font-weight:500;text-transform:uppercase;letter-spacing:.05em;margin:18px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--mut);font-weight:500}
+.st{font-size:11px;padding:1px 7px;border-radius:99px;background:#1c2130;color:var(--mut);white-space:nowrap}
+.st.running,.st.active{background:rgba(124,156,255,.15);color:var(--acc)}.st.ok,.st.done,.st.success{background:rgba(52,211,153,.12);color:var(--ok)}
+.st.failed,.st.error,.st.dead{background:rgba(248,113,113,.14);color:var(--bad)}.st.retry,.st.warn{background:rgba(251,191,36,.14);color:var(--warn)}
+.empty{color:var(--mut);padding:40px 0;text-align:center}
+
+.tree{font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace}details{margin-left:14px}summary{cursor:pointer;color:var(--mut)}summary b{color:var(--fg);font-weight:500}
+.k{color:#a5b4fc}.s{color:#86efac}.n{color:#fcd34d}.b{color:#f9a8d4}.z{color:var(--mut)}.kv{margin-left:14px}
+</style></head><body><div class="tree" id="root"><div class="empty">Waiting for the first state…</div></div>
+<script>
+var esc=eph.esc,open={};
+function val(v){if(v===null)return '<span class="z">null</span>';if(typeof v==="string")return '<span class="s">"'+esc(v.length>300?v.slice(0,300)+"…":v)+'"</span>';if(typeof v==="number")return '<span class="n">'+v+'</span>';if(typeof v==="boolean")return '<span class="b">'+v+'</span>';return ""}
+function node(k,v,path,depth){
+  if(v&&typeof v==="object"){var keys=Object.keys(v),isA=Array.isArray(v);var o=open[path]!==undefined?open[path]:depth<2;
+    return '<details data-p="'+esc(path)+'"'+(o?" open":"")+'><summary><span class="k">'+esc(k)+'</span> <b>'+(isA?"["+v.length+"]":"{"+keys.length+"}")+'</b></summary>'+keys.slice(0,500).map(function(c){return node(c,v[c],path+"."+c,depth+1)}).join("")+(keys.length>500?'<div class="kv z">… '+(keys.length-500)+' more</div>':'')+'</details>'}
+  return '<div class="kv"><span class="k">'+esc(k)+'</span>: '+val(v)+'</div>'}
+eph.onState(function(s){var r=document.getElementById("root");r.innerHTML=node("state",s,"$",0);
+  r.querySelectorAll("details").forEach(function(d){d.addEventListener("toggle",function(){open[d.dataset.p]=d.open})})});
+</script></body></html>
