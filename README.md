@@ -1,5 +1,13 @@
 # ephem — ephemeral dashboards for AI agents
 
+I like [T3 Code](https://github.com/pingdotgg/t3code) and I like dashboards, so I merged them into one.
+
+T3 Code gives you one list of agent threads: live ones on top, finished ones still there to reopen.
+ephem does the same for dashboards. Your agent asks for one when it starts something long, it shows
+up in the list, and it closes itself when the job is done.
+
+<p align="center"><img src="docs/demo.svg" alt="An agent creates a jobs dashboard; it counts up and closes itself as achieved" width="100%"></p>
+
 Your agent is running something long (a batch download, a training run, a migration, a deploy) and
 you want to watch it. Instead of the agent spinning up a one-off web server on a random port, it asks
 one hub for a dashboard:
