@@ -24,7 +24,7 @@ export async function startServer(o: ServeOptions): Promise<void> {
     retainS: env.EPHEM_RETAIN ? durS(env.EPHEM_RETAIN) : undefined,
   });
   const cli = join(o.assets, "dist", "ephem.mjs");
-  const srv = makeServer(hub, { cliPath: existsSync(cli) ? cli : undefined });
+  const srv = makeServer(hub, { cliPath: existsSync(cli) ? cli : undefined, listPath: env.EPHEM_LIST_PATH || undefined });
   const reaper = setInterval(() => { try { hub.reap(); } catch (e) { console.error("reaper:", e); } }, 15_000);
   const keeper = setInterval(() => { try { hub.housekeep(); } catch (e) { console.error("housekeeping:", e); } }, 3_600_000);
   hub.reap();

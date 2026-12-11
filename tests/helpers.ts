@@ -4,7 +4,7 @@ import { join, resolve } from "node:path";
 import type { AddressInfo } from "node:net";
 import { DatabaseSync } from "node:sqlite";
 import { Hub, type HubOptions } from "../src/hub.ts";
-import { makeServer } from "../src/server.ts";
+import { makeServer, type ServerOptions } from "../src/server.ts";
 
 export const ASSETS = resolve(import.meta.dirname, "..");
 
@@ -27,9 +27,9 @@ export function makeHub(o: Partial<HubOptions> = {}) {
   return { hub, clock, logs, dir: t.dir, cleanup: () => { hub.store.close(); t.cleanup(); } };
 }
 
-export async function startHub(o: Partial<HubOptions> = {}) {
+export async function startHub(o: Partial<HubOptions> = {}, so: ServerOptions = {}) {
   const h = makeHub(o);
-  const srv = makeServer(h.hub);
+  const srv = makeServer(h.hub, so);
   await new Promise<void>((r) => srv.listen(0, "127.0.0.1", r));
   const url = `http://127.0.0.1:${(srv.address() as AddressInfo).port}`;
   return {

@@ -6,6 +6,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg">
 <link rel="apple-touch-icon" href="/icon.svg">
+<meta name="ephem-list" content="/">
 <title>Ephemeral dashboards</title>
 <style>
 :root{--bg:#0b0d12;--side:#10131a;--card:#151924;--line:#232838;--fg:#e6e8ee;--mut:#8a91a5;--live:#34d399;--stale:#fbbf24;--closed:#6b7280;--bad:#f87171;--acc:#7c9cff}
@@ -107,6 +108,8 @@ iframe{border:0;width:100%;height:100%;background:#0d1017}
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id)};
+// The list's URL: "/" normally, or e.g. "/dashboards" when a site homepage owns "/" (EPHEM_LIST_PATH on the hub).
+var LIST=(document.querySelector('meta[name="ephem-list"]')||{}).content||"/";
 var dashes={}, sel=null, cur=null, statesIdx=[], live=true, frameReady=false, tab="dash", evCount=0, curState=null;
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function dur(s){s=Math.max(0,Math.round(s));if(s<90)return s+"s";if(s<5400)return Math.round(s/60)+"m";if(s<172800)return Math.floor(s/3600)+"h"+(Math.round((s%3600)/60)?" "+Math.round((s%3600)/60)+"m":"");return Math.round(s/86400)+"d"}
@@ -222,7 +225,7 @@ function select(id,push){
     return fetch("/api/d/"+encodeURIComponent(id)+"/states").then(function(r){return r.json()}).then(function(s){if(sel!==id)return;statesIdx=s;renderTimeline()});
   }).catch(function(){$("title").textContent="Not found: "+id;$("status").textContent="";$("meta").innerHTML="";$("goals").innerHTML=""});
 }
-$("back").onclick=function(){history.pushState({},"","/");select(null)};
+$("back").onclick=function(){history.pushState({},"",LIST);select(null)};
 window.addEventListener("popstate",function(){var m=location.pathname.match(/^\/d\/([a-z0-9-]+)/);select(m?m[1]:null,false)});
 document.querySelectorAll(".tab").forEach(function(b){b.onclick=function(){
   tab=b.dataset.tab;document.querySelectorAll(".tab").forEach(function(x){x.classList.toggle("on",x===b)});
@@ -241,7 +244,7 @@ function connect(){
   es.onmessage=function(e){
     var m;try{m=JSON.parse(e.data)}catch(x){return}
     if(m.type==="dash"){var prevRev=cur&&cur.id===m.dash.id?cur.page_rev:null;dashes[m.dash.id]=m.dash;if(m.dash.id===sel){cur=m.dash;renderHeader();if(prevRev!==null&&prevRev!==m.dash.page_rev)reloadFrame();else post({type:"meta",dash:cur});renderTimeline()}renderListSoon()}
-    else if(m.type==="deleted"){delete dashes[m.id];if(m.id===sel){history.pushState({},"","/");select(null)}renderListSoon()}
+    else if(m.type==="deleted"){delete dashes[m.id];if(m.id===sel){history.pushState({},"",LIST);select(null)}renderListSoon()}
     else if(m.type==="state"&&m.id===sel){
       var n=statesIdx.length;
       if(n&&statesIdx[n-1][0]===m.seq)statesIdx[n-1][1]=m.at;else statesIdx.push([m.seq,m.at]);

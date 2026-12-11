@@ -44,10 +44,19 @@ node dist/ephem.mjs serve --port 8518 --db ephem.db
 | `EPHEM_WEBHOOK_URL` | optional: JSON POST when a dashboard closes (wire it to your notifier) |
 | `EPHEM_THIN_AFTER`, `EPHEM_THIN_KEEP` | thin history of dashboards closed longer than this (default `7d`, keep `200` snapshots) |
 | `EPHEM_RETAIN` | delete closed, unpinned dashboards after this long (default: keep forever) |
+| `EPHEM_LIST_PATH` | URL path of the dashboard list (default `/`); set e.g. `/dashboards` when a site homepage owns `/` |
 
 **Access control:** the hub has no login. Viewing, and Close/Pin in the UI, are open to whoever can
 reach it, so put it on a private network or behind your reverse proxy's auth. Writing state, events
 and pages needs the per-dashboard token returned by `ephem new`.
+
+**Behind an auth proxy** (Cloudflare Access, oauth2-proxy, ...): people log in at the proxy; give
+agents a machine credential and set `EPHEM_HEADERS` so the CLI sends it on every request, one
+`Name: value` per line (or separated by `;;`). For Cloudflare Access service tokens:
+```bash
+export EPHEM_HEADERS="CF-Access-Client-Id: <id>;;CF-Access-Client-Secret: <secret>"
+```
+Downloading `/ephem.mjs` and `/SKILL.md` then needs the same headers on `curl` (`-H`).
 
 ## Give it to your agents
 The hub serves its own CLI and agent skill, with its URL filled in:

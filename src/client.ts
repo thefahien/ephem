@@ -49,9 +49,22 @@ export function tokenFor(id: string, explicit?: string): string | undefined {
   return explicit ?? process.env.EPHEM_TOKEN ?? loadTokens()[id];
 }
 
+/* EPHEM_HEADERS: extra request headers, one "Name: value" per line (or separated by ";;"), for a hub
+   behind an auth proxy, e.g. Cloudflare Access service tokens (CF-Access-Client-Id / -Secret). */
+export function extraHeaders(raw = process.env.EPHEM_HEADERS): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const line of (raw ?? "").split(/\r?\n|;;/)) {
+    const i = line.indexOf(":");
+    if (i <= 0) continue;
+    const name = line.slice(0, i).trim(), value = line.slice(i + 1).trim();
+    if (/^[A-Za-z0-9-]+$/.test(name) && value) out[name] = value;
+  }
+  return out;
+}
+
 export async function call<T = unknown>(method: string, path: string, body?: unknown, token?: string,
   timeoutMs = 30_000): Promise<{ status: number; data: T }> {
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  const headers: Record<string, string> = { ...extraHeaders(), "Content-Type": "application/json" };
   if (token) headers.Authorization = `Bearer ${token}`;
   if (process.env.EPHEM_CREATE_KEY) headers["X-Ephem-Key"] = process.env.EPHEM_CREATE_KEY;
   const res = await fetch(hubUrl() + path, {

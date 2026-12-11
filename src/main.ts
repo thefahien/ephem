@@ -13,7 +13,7 @@ const HELP = `ephem ${VERSION}: ephemeral dashboards for agents
 Hub:
   ephem serve [--port 8518] [--bind 0.0.0.0] [--db ephem.db]
 
-Agents (env EPHEM_URL, optional EPHEM_CREATE_KEY):
+Agents (env EPHEM_URL, optional EPHEM_CREATE_KEY, EPHEM_HEADERS):
   ephem new SLUG [--title T] [--template jobs|metrics|stages|json | --html page.html]
             [--goal EXPR]... [--fail EXPR]... [--progress EXPR]
             [--idle 2h] [--ttl 1d] [--max 30d] [--pin] [--owner URL] [--host NAME] [--example] [--json]

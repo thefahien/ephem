@@ -2,6 +2,25 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { startHub } from "./helpers.ts";
 
+test("HTTP: listPath serves the list UI there and tells the page where the list lives", async (t) => {
+  const def = await startHub();
+  t.after(def.stop);
+  const home = await def.req("GET", "/");
+  assert.match(home.text, /<meta name="ephem-list" content="\/">/);
+  assert.equal((await def.req("GET", "/dashboards")).status, 404, "no extra route by default");
+
+  const h = await startHub({}, { listPath: "/dashboards/" });
+  t.after(h.stop);
+  for (const p of ["/dashboards", "/dashboards/", "/d/x-1234"]) {
+    const r = await h.req("GET", p);
+    assert.equal(r.status, 200, p);
+    assert.match(r.text, /<meta name="ephem-list" content="\/dashboards">/, p);
+  }
+  const odd = await startHub({}, { listPath: "/x\"><script>" });
+  t.after(odd.stop);
+  assert.match((await odd.req("GET", "/")).text, /<meta name="ephem-list" content="\/xscript">/, "path is sanitised");
+});
+
 test("HTTP: create, push, read back, close, 410", async (t) => {
   const h = await startHub({ publicUrl: "https://dash.example" });
   t.after(h.stop);

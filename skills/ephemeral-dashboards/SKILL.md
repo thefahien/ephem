@@ -20,6 +20,8 @@ export EPHEM_URL=https://<your hub>          # ask the user if it is not already
 mkdir -p ~/.local/bin && curl -fsSLo ~/.local/bin/ephem "$EPHEM_URL/ephem.mjs" && chmod +x ~/.local/bin/ephem
 ephem templates                               # check: lists the templates
 # only if the hub requires it:  export EPHEM_CREATE_KEY=<key from the user>
+# hub behind an auth proxy (e.g. Cloudflare Access)? the user gives you headers; set them BEFORE the curl above
+# and add -H to it:  export EPHEM_HEADERS="CF-Access-Client-Id: <id>;;CF-Access-Client-Secret: <secret>"
 ```
 The CLI needs Node 18+. No Node? Use the HTTP API at the end; `curl` is enough. If the job's host
 cannot reach the hub, run the feeder on a host that can reach both.
