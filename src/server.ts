@@ -16,11 +16,16 @@ export const MAX_STREAMS = 200;   // open live-update connections; more get 503 
 export interface ServerOptions {
   /** Path of a standalone CLI bundle to hand out at /ephem.mjs (optional). */
   cliPath?: string;
+  /** URL path of the dashboard list (default "/"). Set it when a site homepage owns "/", e.g. "/dashboards". */
+  listPath?: string;
 }
 
 export function makeServer(hub: Hub, so: ServerOptions = {}): Server {
   const assets = hub.opts.assets;
   const ui = (name: string) => readFileSync(join(assets, "ui", name), "utf8");
+  const listPath = (so.listPath ?? "/").replace(/\/+$/, "") || "/";
+  const page = () => ui("index.html").replace('<meta name="ephem-list" content="/">',
+    `<meta name="ephem-list" content="${listPath.replace(/[^A-Za-z0-9/_-]/g, "")}">`);
 
   const handler = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
     const url = new URL(req.url ?? "/", "http://x");
@@ -34,8 +39,9 @@ export function makeServer(hub: Hub, so: ServerOptions = {}): Server {
     let m: RegExpExecArray | null;
     try {
       if (method === "GET" || method === "HEAD") {
-        if (p === "/" || p === "/index.html" || /^\/d\/[a-z0-9-]+\/?$/.test(p)) {
-          return send(200, ui("index.html"), "text/html; charset=utf-8", { "Content-Security-Policy": UI_CSP, "X-Frame-Options": "DENY" });
+        if (p === "/" || p === "/index.html" || (listPath !== "/" && (p === listPath || p === listPath + "/")) ||
+            /^\/d\/[a-z0-9-]+\/?$/.test(p)) {
+          return send(200, page(), "text/html; charset=utf-8", { "Content-Security-Policy": UI_CSP, "X-Frame-Options": "DENY" });
         }
         if (p === "/manifest.webmanifest") return send(200, ui("manifest.webmanifest"), "application/manifest+json");
         if (p === "/icon.svg") return send(200, ui("icon.svg"), "image/svg+xml");
